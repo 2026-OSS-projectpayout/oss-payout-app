@@ -1,6 +1,6 @@
 import React, { useState, Fragment } from 'react'
-import AddUserForm from './forms/AddUserForm'
-import EditUserForm from './forms/EditUserForm'
+import AddUserForm from './forms/AddPaymentForm'
+import EditUserForm from './forms/EditPaymentForm'
 import UserTable from './tables/UserTable'
 
 const App = () => {
