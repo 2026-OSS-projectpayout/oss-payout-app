@@ -21,6 +21,7 @@ const AddUserForm = props => {
 			}}
 		>
 			<label>Name</label>
+			<p></p>
 			<input type="text" name="name" value={user.name} onChange={handleInputChange} />
 			<label>Username</label>
 			<input type="text" name="username" value={user.username} onChange={handleInputChange} />
