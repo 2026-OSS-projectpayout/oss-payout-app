@@ -2,7 +2,7 @@ import React, { useState, Fragment } from "react";
 import AddPaymentForm from "./forms/AddPaymentForm";
 import EditPaymentForm from "./forms/EditPaymentForm";
 import PaymentTable from "./tables/PaymentTable";
-import { getPayments } from "./api-components/ApiActions";
+import { getPayments } from "./components/ApiActions";
 
 // 방 만들기 기능 전까지 쓰는 임시 방, 구성원 members 추후 fetch로 받아오기 (F2 제작 시 삭제)
 const members = getPayments.members;

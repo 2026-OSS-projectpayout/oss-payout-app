@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { submitPayment } from "../api-components/ApiActions";
+import { submitPayment } from "../components/ApiActions";
 
 const AddPaymentForm = (props) => {
   //초기 데이터 설정
@@ -64,10 +64,10 @@ const AddPaymentForm = (props) => {
 
 		props.addPayment(pay.data);
 
-		alert("저장되었습니다.");
+		alert("추가되었습니다.");
 		setForm(initialFormState);
 	} catch(error) {
-		setError("저장하지 못했습니다. 다시 한번 확인해주세요.");
+		setError("추가하지 못했습니다. 다시 한번 확인해주세요.");
 	}
   };
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { editPayment } from "../api-components/ApiActions";
+import { putPayment } from "../components/ApiActions";
 
 const EditPaymentForm = props => {
 	const [ form, setForm ] = useState(props.currentPayment)
@@ -57,11 +57,15 @@ const EditPaymentForm = props => {
 
 		setError("");
 		
-		// props.editPayment(form.id, { ...form, title: form.title.trim(), amount: Number(form.amount) })
+		props.editPayment(form.id, { ...form, title: form.title.trim(), amount: Number(form.amount) });
+
 		try {
-			
+			const ed = await putPayment(props.roomId, form.id, editPayment);
+			props.updatePayment(form.id, ed.data);
+		} catch (err) {
+			setError("수정하지 못했습니다. 다시 한번 확인해주세요.");
 		}
-	}
+	} 
 
 	return (
 		<form onSubmit={handleSubmit}>
