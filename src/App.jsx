@@ -2,28 +2,38 @@ import React, { useState, Fragment } from "react";
 import AddPaymentForm from "./forms/AddPaymentForm";
 import EditPaymentForm from "./forms/EditPaymentForm";
 import PaymentTable from "./tables/PaymentTable";
-import { getPayments } from "./components/ApiActions";
+import { getRoom, getPayments } from "./components/ApiActions";
+
 
 // 방 만들기 기능 전까지 쓰는 임시 방, 구성원 members 추후 fetch로 받아오기 (F2 제작 시 삭제)
-const members = getPayments.members;
 
 const App = () => {
   // 기존 데이터. 추후에는 삭제 예정 (관리 테스트용)
-  const paymentsData = [];
+
+  const [ members, setMembers ] = useState([]);
+  useEffect(() => {
+    getRoom()
+      .then(response => {setMembers(response.data.members);
+        
+      })
+
+      .catch(error)
+      console.error("구성원을 불러오지 못했습니다", error);
+      
+  }, []);
+
 
   // Setting state
   const [payments, setPayments] = useState(paymentsData);
   const [currentPayment, setCurrentPayment] = useState(null);
   const [editing, setEditing] = useState(false);
   const [nextID, setNextId] = useState(paymentsData.length + 1);
-  const roomId = 
+
 
   // CRUD operations
   //C
   const addPayment = (payment) => {
-    setPayments((prev) => [...prev, newPayment]);
-	setNextId(nextID + 1);
-	console.log(newPayment);
+    setPayments((prev) => [...prev, payment]);
   };
 
   //D
