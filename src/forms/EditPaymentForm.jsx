@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { editPayment } from "../api-components/ApiActions";
 
 const EditPaymentForm = props => {
 	const [ form, setForm ] = useState(props.currentPayment)
@@ -45,7 +46,7 @@ const EditPaymentForm = props => {
 		return ''
 	}
 
-	const handleSubmit = event => {
+	const handleSubmit = async event => {
 		event.preventDefault()
 
 		const message = validate()
@@ -54,7 +55,12 @@ const EditPaymentForm = props => {
 			return
 		}
 
-		props.updatePayment(form.id, { ...form, title: form.title.trim(), amount: Number(form.amount) })
+		setError("");
+		
+		// props.editPayment(form.id, { ...form, title: form.title.trim(), amount: Number(form.amount) })
+		try {
+			
+		}
 	}
 
 	return (

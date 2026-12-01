@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { getPayments, submitPayment, editPayment, delPayment } from "../api-components/ApiActions";
+import { submitPayment } from "../api-components/ApiActions";
 
 const AddPaymentForm = (props) => {
   //초기 데이터 설정
@@ -42,7 +42,7 @@ const AddPaymentForm = (props) => {
     return "";
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     const message = validate();
@@ -50,26 +50,24 @@ const AddPaymentForm = (props) => {
       setError(message);
       return;
     }
-/*
-    props.addPayment({
-      ...form,
-      title: form.title.trim(),
-	  payer: form.payer.trim(),
-      amount: Number(form.amount),
-	  excluded: form.excluded
-    });
-*/
+
+	const userPayment = ({ ...form,
+			title: form.title.trim(),
+			amount: Number(form.amount)});
 
 	setError("");
-	
+
+
+
 	try {
-		await submitPayment(form);
+		const pay = await submitPayment(props.roomId, userPayment);
+
+		props.addPayment(pay.data);
+
 		alert("저장되었습니다.");
 		setForm(initialFormState);
 	} catch(error) {
 		setError("저장하지 못했습니다. 다시 한번 확인해주세요.");
-	} finally {
-
 	}
   };
 

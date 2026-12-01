@@ -2,27 +2,25 @@ import React, { useState, Fragment } from "react";
 import AddPaymentForm from "./forms/AddPaymentForm";
 import EditPaymentForm from "./forms/EditPaymentForm";
 import PaymentTable from "./tables/PaymentTable";
+import { getPayments } from "./api-components/ApiActions";
 
 // 방 만들기 기능 전까지 쓰는 임시 방, 구성원 members 추후 fetch로 받아오기 (F2 제작 시 삭제)
-const members = ["경호", "현서", "소연", "민수"];
+const members = getPayments.members;
 
 const App = () => {
   // 기존 데이터. 추후에는 삭제 예정 (관리 테스트용)
-  const paymentsData = [
-    { id: 1, title: "숙소", payer: "경호", amount: 120000, excluded: [] },
-    { id: 2, title: "", payer: "현서", amount: 32000, excluded: ["지영"] },
-  ];
+  const paymentsData = [];
 
   // Setting state
   const [payments, setPayments] = useState(paymentsData);
   const [currentPayment, setCurrentPayment] = useState(null);
   const [editing, setEditing] = useState(false);
   const [nextID, setNextId] = useState(paymentsData.length + 1);
+  const roomId = 
 
   // CRUD operations
   //C
   const addPayment = (payment) => {
-    const newPayment = { ...payment, id: nextID };
     setPayments((prev) => [...prev, newPayment]);
 	setNextId(nextID + 1);
 	console.log(newPayment);
@@ -66,7 +64,7 @@ const App = () => {
           ) : (
             <Fragment>
               <h2>결제 내역 추가</h2>
-              <AddPaymentForm members={members} addPayment={addPayment} />
+              <AddPaymentForm members={members} roomId={roomId} addPayment={addPayment} />
             </Fragment>
           )}
         </div>
