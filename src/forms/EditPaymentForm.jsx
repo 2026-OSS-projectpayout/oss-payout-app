@@ -57,7 +57,7 @@ const EditPaymentForm = props => {
 
 		setError("");
 		
-		props.editPayment(form.id, { ...form, title: form.title.trim(), amount: Number(form.amount) });
+		const editPayment = (form.id, { ...form, title: form.title.trim(), amount: Number(form.amount) });
 
 		try {
 			const ed = await putPayment(props.roomId, form.id, editPayment);
