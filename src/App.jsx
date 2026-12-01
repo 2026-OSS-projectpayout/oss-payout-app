@@ -1,76 +1,86 @@
-import React, { useState, Fragment } from 'react'
-import AddUserForm from './forms/AddPaymentForm'
-import EditUserForm from './forms/EditPaymentForm'
-import UserTable from './tables/UserTable'
+import React, { useState, Fragment } from "react";
+import AddPaymentForm from "./forms/AddPaymentForm";
+import EditPaymentForm from "./forms/EditPaymentForm";
+import PaymentTable from "./tables/PaymentTable";
+
+// 방 만들기 기능 전까지 쓰는 임시 방, 구성원 members 추후 fetch로 받아오기 (F2 제작 시 삭제)
+const members = ["경호", "현서", "소연", "민수"];
 
 const App = () => {
-	// Data
-	const usersData = [
-		{ id: 1, name: 'Tania', username: 'floppydiskette' },
-		{ id: 2, name: 'Craig', username: 'siliconeidolon' },
-		{ id: 3, name: 'Ben', username: 'benisphere' },
-	]
+  // 기존 데이터. 추후에는 삭제 예정 (관리 테스트용)
+  const paymentsData = [
+    { id: 1, title: "숙소", payer: "경호", amount: 120000, excluded: [] },
+    { id: 2, title: "", payer: "현서", amount: 32000, excluded: ["지영"] },
+  ];
 
-	const initialFormState = { id: null, name: '', username: '' }
+  // Setting state
+  const [payments, setPayments] = useState(paymentsData);
+  const [currentPayment, setCurrentPayment] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [nextID, setNextId] = useState(paymentsData.length + 1);
 
-	// Setting state
-	const [ users, setUsers ] = useState(usersData)
-	const [ currentUser, setCurrentUser ] = useState(initialFormState)
-	const [ editing, setEditing ] = useState(false)
+  // CRUD operations
+  //C
+  const addPayment = (payment) => {
+    const newPayment = { ...payment, id: nextID };
+    setPayments((prev) => [...prev, newPayment]);
+	setNextId(nextID + 1);
+	console.log(newPayment);
+  };
 
-	// CRUD operations
-	const addUser = user => {
-		user.id = users.length + 1
-		setUsers([ ...users, user ])
-	}
+  //D
+  const deletePayment = (id) => {
+    setEditing(false);
+    setPayments((prev) => prev.filter((payment) => payment.id !== id));
+  };
 
-	const deleteUser = id => {
-		setEditing(false)
+  //U
+  const updatePayment = (id, updatedPayment) => {
+    setEditing(false);
+    setPayments((prev) =>
+      prev.map((payment) => (payment.id === id ? updatedPayment : payment)),
+    );
+  };
 
-		setUsers(users.filter(user => user.id !== id))
-	}
+  //R
+  const editRow = (payment) => {
+    setEditing(true);
+    setCurrentPayment(payment);
+  };
 
-	const updateUser = (id, updatedUser) => {
-		setEditing(false)
+  return (
+    <div className="container">
+      <h1>단체 정산 도우미</h1>
+      <div className="flex-row">
+        <div className="flex-large">
+          {editing ? (
+            <Fragment>
+              <h2>결제 수정</h2>
+              <EditPaymentForm
+                members={members}
+				setEditing={setEditing}
+                currentPayment={currentPayment}
+                updatePayment={updatePayment}
+              />
+            </Fragment>
+          ) : (
+            <Fragment>
+              <h2>결제 내역 추가</h2>
+              <AddPaymentForm members={members} addPayment={addPayment} />
+            </Fragment>
+          )}
+        </div>
+        <div className="flex-large">
+          <h2>결제 내역</h2>
+          <PaymentTable
+            payments={payments}
+            editRow={editRow}
+            deletePayment={deletePayment}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
 
-		setUsers(users.map(user => (user.id === id ? updatedUser : user)))
-	}
-
-	const editRow = user => {
-		setEditing(true)
-
-		setCurrentUser({ id: user.id, name: user.name, username: user.username })
-	}
-
-	return (
-		<div className="container">
-			<h1>CRUD App with Hooks</h1>
-			<div className="flex-row">
-				<div className="flex-large">
-					{editing ? (
-						<Fragment>
-							<h2>Edit user</h2>
-							<EditUserForm
-								editing={editing}
-								setEditing={setEditing}
-								currentUser={currentUser}
-								updateUser={updateUser}
-							/>
-						</Fragment>
-					) : (
-						<Fragment>
-							<h2>Add user</h2>
-							<AddUserForm addUser={addUser} />
-						</Fragment>
-					)}
-				</div>
-				<div className="flex-large">
-					<h2>View users</h2>
-					<UserTable users={users} editRow={editRow} deleteUser={deleteUser} />
-				</div>
-			</div>
-		</div>
-	)
-}
-
-export default App
+export default App;
