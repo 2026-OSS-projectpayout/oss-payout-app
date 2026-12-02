@@ -17,7 +17,6 @@ const App = () => {
   const [payments, setPayments] = useState([]);
   const [currentPayment, setCurrentPayment] = useState(null);
   const [editing, setEditing] = useState(false);
-  const [nextID, setNextId] = useState(paymentsData.length + 1);
 
   useEffect(() => {
     getRoom(roomId)
@@ -51,9 +50,10 @@ const App = () => {
       await delPayment(roomId, id);
       setPayments((prev) => prev.filter((payment) => payment.id !== id));`      `
       setEditing(false);
+
   } catch (err) {
-      alert("결제 내역을 삭제하지 못했습니다!")
-  };
+      alert("결제 내역을 삭제하지 못했습니다!");
+  }};
   
   //U
   const updatePayment = (id, updatedPayment) => {
@@ -102,6 +102,6 @@ const App = () => {
       </div>
     </div>
   );
-};
 
+};
 export default App;
