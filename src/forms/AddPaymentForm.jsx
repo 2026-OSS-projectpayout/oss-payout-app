@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { submitPayment } from "../components/ApiActions";
 
 const AddPaymentForm = (props) => {
   //초기 데이터 설정
@@ -41,7 +42,7 @@ const AddPaymentForm = (props) => {
     return "";
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     const message = validate();
@@ -50,14 +51,22 @@ const AddPaymentForm = (props) => {
       return;
     }
 
-    props.addPayment({
-      ...form,
-      title: form.title.trim(),
-      amount: Number(form.amount),
-    });
+	const userPayment = ({ ...form,
+			title: form.title.trim(),
+			amount: Number(form.amount)});
 
-    setForm(initialFormState);
-    setError("");
+	setError("");
+
+	try {
+		const pay = await submitPayment(props.roomId, userPayment);
+
+		props.addPayment(pay.data);
+
+		alert("추가되었습니다.");
+		setForm(initialFormState);
+	} catch(error) {
+		setError("추가하지 못했습니다. 다시 한번 확인해주세요.");
+	}
   };
 
   //결제자는 select, 제외 인원은 checkbox
