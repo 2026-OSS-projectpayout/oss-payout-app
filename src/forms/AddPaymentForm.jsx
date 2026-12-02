@@ -57,8 +57,6 @@ const AddPaymentForm = (props) => {
 
 	setError("");
 
-
-
 	try {
 		const pay = await submitPayment(props.roomId, userPayment);
 

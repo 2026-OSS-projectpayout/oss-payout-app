@@ -13,6 +13,7 @@ const App = () => {
 
   const [ members, setMembers ] = useState([]);
 
+  
   // Setting state
   const [payments, setPayments] = useState([]);
   const [currentPayment, setCurrentPayment] = useState(null);
