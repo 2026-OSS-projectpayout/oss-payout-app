@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "https://6b07a7d858419b87a4387faa.mockapi.io"
+    baseURL: import.meta.env.VITE_API_BASE_URL
 
 });
 
