@@ -5,6 +5,8 @@
     payment  : { id, title, payer, amount, excluded: [] }
 */
 
+import { formatWon } from "./example";
+
 //제외 인원 뺀 참여자목록 (순서 유지)
 export function getParticipants(members, excluded) {
   return members.filter((name) => !excluded.includes(name));
@@ -197,8 +199,47 @@ export function makeTransfers(balances, members) {
     - 부담액 합계가 총액과 같은지
     - 모든 송금 금액이 10원 단위인지
     - 송금을 모두 하면 모든 구성원의 잔액이 0원이 되는지
+
+    - balances = {이름: 잔액}
+    - transfers = [{from: ~ , to: ~ , amount: ~}]
+    - owed = {이름: 부담액}
+    - total = 총액
 */
-export function verifyTransfers() {}
+export function verifyTransfers(balances, transfers, owed, total) {
+  // 1. 부담액 합계 = 총액
+  let owedSum = 0;
+  for (const name in owed) {
+    owedSum += owed[name];
+  }
+
+  if (owedSum !== total) {
+    return {
+      ok: false,
+      messege: "검증 오류: 부담액 합계가 총액과 다릅니다",
+    };
+  }
+
+  // 3. 송금을 반영한 뒤, 잔액이 모두 0인지
+  const left = {...balances};
+  for (let i = 0; i < transfers.length; i++) {
+    const t = transfers[i];
+    left[t.from] += t.amount; // 보낸 사람은 부담액이 줄어듦.
+    left[t.to] -= t.amount; // 받을 사람은 받을 돈이 줄어듦.
+  }
+  for (const name in left) {
+    if(left[name] !== 0) {
+      return {
+        ok: false,
+        messege: "검증 오류: " + name + "의 잔액이 " + formatWon(left[name]) + " 남았습니다.",
+      };
+    }
+  }
+  return {
+    ok: true,
+    messege: "검증 완료: 모든 잔액 0원",
+  };
+}
+
 
 /*
   [정산 로직 실행 Main 함수]
