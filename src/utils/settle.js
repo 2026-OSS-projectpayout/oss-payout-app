@@ -5,7 +5,6 @@
     payment  : { id, title, payer, amount, excluded: [] }
 */
 
-
 //제외 인원 뺀 참여자목록 (순서 유지)
 export function getParticipants(members, excluded) {
   return members.filter((name) => !excluded.includes(name));
@@ -98,13 +97,13 @@ export function calcOwed(members, payments) {
     - owed = {이름: 부담액}
     - members = 구성원 배열
 */
-export function calcBalance(paid, owed, members) {
-  const balance = {};
+export function calcBalances(paid, owed, members) {
+  const balances = {};
   for (let i = 0; i < members.length; i++) {
     const name = members[i];
-    balance[name] = paid[name] - owed[name];
+    balances[name] = paid[name] - owed[name];
   }
-  return balance;
+  return balances;
 }
 
 /*
@@ -116,7 +115,7 @@ export function calcBalance(paid, owed, members) {
 export function findMaxIndex(amounts) {
   let max = -1;
   for (let i = 0; i < amounts.length; i++) {
-    if(amounts[0] > 0) {
+    if (amounts[0] > 0) {
       if (max === -1 || amounts[i] > amounts[max]) {
         max = i;
       }
@@ -133,8 +132,64 @@ export function findMaxIndex(amounts) {
 
     - 모든 정산은 10원 단위
 */
-export function makeTransfers() {
+export function makeTransfers(balances, members) {
+  const senderNames = [];
+  const senderAmounts = [];
+  const receiverNames = [];
+  const receiverAmounts = [];
 
+  // 1. 받을 사람 / 보낼 사람 구분
+  for (let i = 0; i < members.length; i++) {
+    const name = members[i];
+
+    if (balances[name] < 0) {
+      senderNames.push(name);
+      senderAmounts.push(-balances[name]); //보낼 금액은 양수
+    } else if (balances[name] > 0) {
+      receiverNames.push(name);
+      receiverAmounts.push(balances[name]);
+    }
+  }
+
+  const transfers = [];
+
+  // 2. 같은 사람끼리 1:1 송금
+
+  for (let i = 0; i < senderNames.length; i++) {
+    for (let j = 0; j < receiverNames.length; j++) {
+      if (senderAmounts[i] > 0 && senderAmounts[i] === receiverAmounts[j]) {
+        transfers.push({
+          from: senderNames[i],
+          to: receiverNames[j],
+          amount: senderAmounts[i],
+        });
+        senderAmounts[i] = 0;
+        receiverAmounts[i] = 0;
+      }
+    }
+  }
+
+  // 3. 가장 많이 보낼 사람 -> 가장 많이 받을 사람
+
+  while(true) {
+    const s = findMaxIndex(senderAmounts);
+    const r = findMaxIndex(receiverAmounts);
+
+    if (s === -1 || r === -1) {
+      break; // 더 이상의 받을 사람이나 보낼 사람이 없으면 끝
+    }
+    const money = Math.min(senderAmounts[s], receiverAmounts[r]);
+
+    transfers.push({
+      from: senderNames[s],
+      to: receiverNames[r],
+      amount: money,
+    });
+
+    senderAmounts[s] -= money;
+    receiverAmounts[r] -= money;
+  }
+  return transfers;
 }
 
 /*
@@ -143,10 +198,7 @@ export function makeTransfers() {
     - 모든 송금 금액이 10원 단위인지
     - 송금을 모두 하면 모든 구성원의 잔액이 0원이 되는지
 */
-export function verifyTransfers() {
-
-}
-
+export function verifyTransfers() {}
 
 /*
   [정산 로직 실행 Main 함수]
