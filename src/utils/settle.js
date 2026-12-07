@@ -5,13 +5,17 @@
     payment  : { id, title, payer, amount, excluded: [] }
 */
 
-import { formatWon } from "./example";
-
 //제외 인원 뺀 참여자목록 (순서 유지)
 export function getParticipants(members, excluded) {
   return members.filter((name) => !excluded.includes(name));
 }
 
+/*
+  숫자에 천 단위 쉼표와 "원"을 붙여 화면에 보여줄 문자열로 바꾼다.
+*/
+export function formatWon(n) {
+  return n.toLocaleString("ko-KR") + "원";
+}
 /*
   [1인당 금액 계산]
   - 1인당 금액 = (금액 / 인원)을 10원 단위로
@@ -21,7 +25,7 @@ export function getParticipants(members, excluded) {
 */
 export function splitAmount(amount, participants, payer, offset) {
   const count = participants.length;
-  const share = Math.floor(amount / 10) * 10; // 인당 부담금액(일의 자리 절사)
+  const share = Math.floor(amount / count / 10) * 10; // 인당 부담금액(일의 자리 절사)
   const left = amount - share * count;
   const tenCount = Math.floor(left / 10); // 10원 묶음 개수
   const oneCount = left % 10; // 1원 묶음 개수
@@ -117,7 +121,7 @@ export function calcBalances(paid, owed, members) {
 export function findMaxIndex(amounts) {
   let max = -1;
   for (let i = 0; i < amounts.length; i++) {
-    if (amounts[0] > 0) {
+    if (amounts[i] > 0) {
       if (max === -1 || amounts[i] > amounts[max]) {
         max = i;
       }
@@ -166,7 +170,7 @@ export function makeTransfers(balances, members) {
           amount: senderAmounts[i],
         });
         senderAmounts[i] = 0;
-        receiverAmounts[i] = 0;
+        receiverAmounts[j] = 0;
       }
     }
   }
@@ -241,7 +245,7 @@ export function verifyTransfers(balances, transfers, owed, total) {
   }
   return {
     ok: true,
-    messege: "검증 완료: 모든 잔액 0원",
+    message: "검증 완료: 모든 잔액 0원",
   };
 }
 
@@ -270,6 +274,6 @@ export function settle(members, payments) {
     balances,
     transfers,
     verified: check.ok,
-    messege: check.messege,
+    message: check.message,
   };
 }
