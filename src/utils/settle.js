@@ -173,7 +173,7 @@ export function makeTransfers(balances, members) {
 
   // 3. 가장 많이 보낼 사람 -> 가장 많이 받을 사람
 
-  while(true) {
+  while (true) {
     const s = findMaxIndex(senderAmounts);
     const r = findMaxIndex(receiverAmounts);
 
@@ -220,17 +220,22 @@ export function verifyTransfers(balances, transfers, owed, total) {
   }
 
   // 3. 송금을 반영한 뒤, 잔액이 모두 0인지
-  const left = {...balances};
+  const left = { ...balances };
   for (let i = 0; i < transfers.length; i++) {
     const t = transfers[i];
     left[t.from] += t.amount; // 보낸 사람은 부담액이 줄어듦.
     left[t.to] -= t.amount; // 받을 사람은 받을 돈이 줄어듦.
   }
   for (const name in left) {
-    if(left[name] !== 0) {
+    if (left[name] !== 0) {
       return {
         ok: false,
-        messege: "검증 오류: " + name + "의 잔액이 " + formatWon(left[name]) + " 남았습니다.",
+        messege:
+          "검증 오류: " +
+          name +
+          "의 잔액이 " +
+          formatWon(left[name]) +
+          " 남았습니다.",
       };
     }
   }
@@ -240,8 +245,31 @@ export function verifyTransfers(balances, transfers, owed, total) {
   };
 }
 
-
 /*
   [정산 로직 실행 Main 함수]
     총액 -> 낸 돈 -> 부담액 -> 잔액 -> 송금 목록 -> 검증 순서
 */
+
+export function settle(members, payments) {
+  let total = 0;
+  for (const p of payments) {
+    total += p.amount;
+  }
+  const paid = calcPaid(members, payments);
+  const owed = calcOwed(members,payments);
+  const balances = calcBalances(paid, owed, members);
+  const transfers = makeTransfers(balances, members);
+  const check = verifyTransfers(balances, transfers, owed, total);
+
+  return {
+    members,
+    payments,
+    total,
+    paid,
+    owed,
+    balances,
+    transfers,
+    verified: check.ok,
+    messege: check.messege,
+  };
+}
