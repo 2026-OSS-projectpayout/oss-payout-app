@@ -18,17 +18,54 @@ export function getParticipants(members, excluded) {
   - 자투리는 10원씩 구성원이 돌아가면서 부담.
 
 */
-export function splitAmount() {
+export function splitAmount(amount, participants, payer, offset) {
+  const count = participants.length;
+  const share = Math.floor(amount / 10) * 10; // 인당 부담금액(일의 자리 절사)
+  const left = amount - share * count;
+  const tenCount = Math.floor(left / 10); // 10원 묶음 개수
+  const oneCount = left % 10; // 1원 묶음 개수
 
+  //구성원 기본 부담금액 할당
+  const shares = {};
+  for (let i = 0; i < count; i++) {
+    shares[participants[i]] = share;
+  }
+
+  //자투리 할당
+  for (let i = 0; i < tenCount; i++) {
+    const name = participants[(offset + i) % count];
+    shares[name] = shares[name] + 10;
+  }
+
+  //끝자리 1~9₩은 결제자가 부담
+  if (shares[payer] === undefined) {
+    shares[payer] = 0;
+  }
+  shares[payer] = shares[payer] + oneCount;
+
+  return shares;
 }
 
 /*
   [사람 별 낸 돈의 합계]
 
   결제 목록을 한바퀴 돌며 결제자 칸에 금액을 더함.
+  사람 별로 낸 돈의 합계를 구함.
+  - members = 구성원 배열
+  - payments = 결제 배열
 */
-export function calcPaid() {
+export function calcPaid(members, payments) {
+  const paid = {};
+  for (let i = 0; i < members.length; i++) {
+    paid[members[i]] = 0;
+  }
 
+  for (let i = 0; i < payments.length; i++) {
+    const pay = payments[i];
+    paid[pay.payer] = paid[pay.payer] + pay.amount;
+  }
+
+  return paid;
 }
 
 /*
@@ -36,26 +73,56 @@ export function calcPaid() {
     - 결제마다 splitAmount로 나눈 금액을 사람별로 더함
     - offset 관리
 */
-export function calcOwed() {
-
+export function calcOwed(members, payments) {
+  const owed = {};
+  for (let i = 0; i < members.length; i++) {
+    owed[members[i]] = 0;
+  }
+  for (let i = 0; i < payments.length; i++) {
+    const p = payments[i];
+    const participants = getParticipants(members, p.excluded);
+    const shares = splitAmount(p.amount, participants, p.payer, i);
+    for (const name in shares) {
+      owed[name] += shares[name];
+    }
+  }
+  return owed;
 }
 
 /*
   [사람 별 잔액 계산]
     - 잔액 = 낸 돈 - 부담액
     - 양수면 돌려 받을 사람, 음수면 보낼 사람, 0이면 정산 필요 X
-*/
-export function calcBalance() {
 
+    - paid = {이름: 낸 돈}
+    - owed = {이름: 부담액}
+    - members = 구성원 배열
+*/
+export function calcBalance(paid, owed, members) {
+  const balance = {};
+  for (let i = 0; i < members.length; i++) {
+    const name = members[i];
+    balance[name] = paid[name] - owed[name];
+  }
+  return balance;
 }
 
 /*
   [금액 배열에서, 0보다 큰 값 중 가장 큰 값의 위치 반환]
     - 같은 금액이 여러 개면 젤 앞에 것
 
+    - amounts = 금액 배열
 */
-export function findMaxIndex() {
-
+export function findMaxIndex(amounts) {
+  let max = -1;
+  for (let i = 0; i < amounts.length; i++) {
+    if(amounts[0] > 0) {
+      if (max === -1 || amounts[i] > amounts[max]) {
+        max = i;
+      }
+    }
+  }
+  return max;
 }
 
 /*
