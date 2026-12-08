@@ -24,7 +24,7 @@ const SettlementResult = ({ members, payments }) => {
   //로직 계산
   const result = settle(members, payments);
 
-  const won = (num) => num.toLocateString() + "원";
+  const won = (num) => num.toLocaleString() + "원";
 
   /*
     결과를 공유할 텍스트 만들기
