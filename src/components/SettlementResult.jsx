@@ -66,6 +66,19 @@ const SettlementResult = ({ members, payments }) => {
     }
   };
 
+  /*
+    잔액 표를 위한 텍스트 함수
+  */
+  const balanceText = (balance) => {
+    if (balance > 0) {
+      return "+" + won(balance) + " (받을 돈)";
+    }
+    if (balance < 0) {
+      return won(balance) + " (보낼 돈)";
+    }
+    return "0원 (정산 완료)";
+  };
+
     /* 사람별 잔액 표 tbody 부문 텍스트
          - 멤버의 이름, 낸 돈, 부담액, 잔액
     */
@@ -99,9 +112,8 @@ const SettlementResult = ({ members, payments }) => {
 
   return (
     <div>
-      <h2>정산 결과</h2>
       <p>
-        총 비용: <p>{won(result.total)}</p>
+        총 비용: <span>{won(result.total)}</span>
       </p>
       <p>결제 {payments.length} 건</p>
 
@@ -115,7 +127,7 @@ const SettlementResult = ({ members, payments }) => {
             <th>잔액</th>
           </tr>
         </thead>
-        <tbody>{balanceList}</tbody>
+        <tbody>{balanceList()}</tbody>
       </table>
 
       <h3>송금 목록 (송금 {result.transfers.length}회)</h3>
