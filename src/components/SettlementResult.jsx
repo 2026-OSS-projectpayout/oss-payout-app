@@ -52,8 +52,7 @@ const SettlementResult = ({ members, payments }) => {
       const t = result.transfers[i];
       text.push(t.from + " → " + t.to + " " + won(t.amount));
     }
-    text.push("\n");
-    return text;
+    return text.join("\n");
   };
 
   //결과 복사 버튼
