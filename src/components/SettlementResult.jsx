@@ -24,7 +24,7 @@ const SettlementResult = ({ members, payments }) => {
   //로직 계산
   const result = settle(members, payments);
 
-  const won = (num) => num.toLocateString() + "원";
+  const won = (num) => num.toLocaleString() + "원";
 
   /*
     결과를 공유할 텍스트 만들기
@@ -66,6 +66,37 @@ const SettlementResult = ({ members, payments }) => {
     }
   };
 
+    /* 사람별 잔액 표 tbody 부문 텍스트
+         - 멤버의 이름, 낸 돈, 부담액, 잔액
+    */
+  const balanceList = () => {
+    return members.map((name) => (
+      <tr key = {name}>
+        <td>{name}</td>
+        <td>{won(result.paid[name])}</td>
+        <td>{won(result.owed[name])}</td>
+        <td>{balanceText(result.balances[name])}</td>
+      </tr>
+    ));
+  };
+
+  //송금 목록 문구 출력
+  const transfersList = () => {
+    if (result.length === 0) {
+      return <p>송금할 필요가 없습니다.</p>;
+    }
+
+    return (
+      <ul>
+        {result.transfers.map((t, index) => (
+          <li key={index}>
+            {t.from} → {t.to} {won(t.amount)}
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
   return (
     <div>
       <h2>정산 결과</h2>
@@ -84,15 +115,11 @@ const SettlementResult = ({ members, payments }) => {
             <th>잔액</th>
           </tr>
         </thead>
-        <tbody>{/* result.paid, owed, balances */}</tbody>
+        <tbody>{balanceList}</tbody>
       </table>
 
       <h3>송금 목록 (송금 {result.transfers.length}회)</h3>
-      {result.transfers.length === 0 ? (
-        <p>송금 필요가 없습니다.</p>
-      ) : (
-        <ul>{/* 송금 내역 */}</ul>
-      )}
+      {transfersList()}
       <button onClick={handleCopy}>결과 복사</button>
       {/* copyMessage가 있을 시 출력. */}
       {copyMessage && <p>{copyMessage}</p>}
