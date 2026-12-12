@@ -37,7 +37,7 @@ const SettlementResult = ({ members, payments }) => {
     총 비용: ~ 원
 
     [송금 목록]
-    김가상 → 이가상 : ~원.
+    김가상 → 이가상 , ~원.
     ..
     ..
 
@@ -53,7 +53,7 @@ const SettlementResult = ({ members, payments }) => {
     }
     for (let i = 0; i < result.transfers.length; i++) {
       const t = result.transfers[i];
-      text.push(t.from + " → " + t.to + " " + won(t.amount));
+      text.push(t.from + " → " + t.to + " , " + won(t.amount));
     }
     return text.join("\n");
   };

@@ -32,7 +32,6 @@ const HomePage = () => {
     }
     return "";
   };
-  // handleSubmit에서는 const roomCode = Number(form.code.trim());
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -56,7 +55,6 @@ const HomePage = () => {
       }
       navigate(`/rooms/${roomCode}`);
     } catch (err) {
-      //에러 발생. 404
       setError("서버에 연결하지 못했습니다.");
     } finally {
       setSaving(false);
