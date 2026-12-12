@@ -51,73 +51,100 @@ const AddPaymentForm = (props) => {
       return;
     }
 
-	const userPayment = ({ ...form,
-			title: form.title.trim(),
-			amount: Number(form.amount)});
+    const userPayment = ({
+      ...form,
+      title: form.title.trim(),
+      amount: Number(form.amount)
+    });
 
-	setError("");
+    setError("");
 
-	try {
-		const pay = await submitPayment(props.roomId, userPayment);
+    try {
+      const pay = await submitPayment(props.roomId, userPayment);
 
-		props.addPayment(pay.data);
+      props.addPayment(pay.data);
 
-		alert("추가되었습니다.");
-		setForm(initialFormState);
-	} catch(error) {
-		setError("추가하지 못했습니다. 다시 한번 확인해주세요.");
-	}
+      alert("추가되었습니다.");
+      setForm(initialFormState);
+    } catch (error) {
+      setError("추가하지 못했습니다. 다시 한번 확인해주세요.");
+    }
   };
 
   //결제자는 select, 제외 인원은 checkbox
   return (
-    <form onSubmit={handleSubmit}>
-      <label>항목명</label>
-      <input
-        type="text"
-        name="title"
-        value={form.title}
-        placeholder="공백 시 '결제 n'으로 저장"
-        onChange={handleChange}
-      />
+    <div>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label htmlFor="add-title" className="form-label">항목명</label>
+          <input
+            id="add-title"
+            className="form-control"
+            type="text"
+            name="title"
+            value={form.title}
+            placeholder="예: 장보기 (비우면 '결제 N')"
+            onChange={handleChange}
+          />
+        </div>
 
-      <label>결제자</label>
-      <select name="payer" value={form.payer} onChange={handleChange}>
-        <option value="">선택</option>
-        {props.members.map((member) => (
-          <option key={member} value={member}>
-            {member}
-          </option>
-        ))}
-      </select>
-
-      <label>금액</label>
-      <input
-        type="number"
-        name="amount"
-        value={form.amount}
-        placeholder="예: 32000"
-        onChange={handleChange}
-      />
-
-      <label>제외 인원</label>
-      <div>
-        {props.members.map((member) => (
-          <label key={member}>
+        <div className="row g-2 mb-3">
+          <div className="col-6">
+            <label htmlFor="add-payer" className="form-label">결제자</label>
+            <select
+              id="add-payer"
+              className="form-select"
+              name="payer"
+              value={form.payer}
+              onChange={handleChange}
+            >
+              <option value="">선택</option>
+              {props.members.map((member) => (
+                <option key={member} value={member}>
+                  {member}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="col-6">
+            <label htmlFor="add-amount" className="form-label">금액 (원)</label>
             <input
-              type="checkbox"
-              value={member}
-              checked={form.excluded.includes(member)}
-              onChange={handleExcludedChange}
+              id="add-amount"
+              className="form-control"
+              type="number"
+              name="amount"
+              value={form.amount}
+              placeholder="예: 32000"
+              onChange={handleChange}
             />
-            {member}
-          </label>
-        ))}
-      </div>
+          </div>
+        </div>
 
-      <p id="error">{error}</p>
-      <button type="submit">내역 추가</button>
-    </form>
+        <fieldset className="mb-3">
+          <legend className="form-label">제외 인원</legend>
+          <div className="d-flex flex-wrap gap-3">
+            {props.members.map((member) => (
+              <div key={member} className="form-check">
+                <input
+                  id={"add-exclude-" + member}
+                  className="form-check-input"
+                  type="checkbox"
+                  value={member}
+                  checked={form.excluded.includes(member)}
+                  onChange={handleExcludedChange}
+                />
+                <label htmlFor={"add-exclude-" + member} className="form-check-label">{member}</label>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        {error && <p className="text-danger small">{error}</p>}
+        <button type="submit" className="btn btn-green w-100">
+          추가하기
+        </button>
+      </form>
+    </div>
   );
 };
 

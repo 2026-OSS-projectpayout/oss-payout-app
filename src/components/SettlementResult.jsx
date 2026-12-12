@@ -15,9 +15,12 @@ const SettlementResult = ({ members, payments }) => {
 
   if (members.length === 0 || payments.length === 0) {
     return (
-      <div>
-        <h2>정산 결과</h2>
-        <p>결제 내역이 아직 등록되지 않았습니다.</p>
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <p className="text-body-secondary mb-0">
+            결제 내역이 아직 등록되지 않았습니다.
+          </p>
+        </div>
       </div>
     );
   }
@@ -85,24 +88,30 @@ const SettlementResult = ({ members, payments }) => {
     return members.map((name) => (
       <tr key = {name}>
         <td>{name}</td>
-        <td>{won(result.paid[name])}</td>
-        <td>{won(result.owed[name])}</td>
-        <td>{balanceText(result.balances[name])}</td>
+        <td className="text-end">{won(result.paid[name])}</td>
+        <td className="text-end">{won(result.owed[name])}</td>
+        <td className="text-end">{balanceText(result.balances[name])}</td>
       </tr>
     ));
   };
 
   //송금 목록 문구 출력
   const transfersList = () => {
-    if (result.length === 0) {
-      return <p>송금할 필요가 없습니다.</p>;
+    if (result.transfers.length === 0) {
+      return <p className="text-body-secondary mb-0">송금할 필요가 없습니다.</p>;
     }
 
     return (
-      <ul>
+      <ul className="list-group list-group-flush">
         {result.transfers.map((t, index) => (
-          <li key={index}>
-            {t.from} → {t.to} {won(t.amount)}
+          <li
+            key={index}
+            className="list-group-item d-flex justify-content-between px-0"
+          >
+            <span>
+              {t.from} → {t.to}
+            </span>
+            <strong>{won(t.amount)}</strong>
           </li>
         ))}
       </ul>
@@ -111,29 +120,61 @@ const SettlementResult = ({ members, payments }) => {
 
   return (
     <div>
-      <p>
-        총 비용: <span>{won(result.total)}</span>
-      </p>
-      <p>결제 {payments.length} 건</p>
+      {/* 요약: 총액 · 결제 건수 */}
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <div className="row g-3">
+            <div className="col-6">
+              <p className="text-body-secondary small mb-0">총액</p>
+              <p className="fs-3 fw-bold mb-0">{won(result.total)}</p>
+            </div>
+            <div className="col-6">
+              <p className="text-body-secondary small mb-0">결제 건수</p>
+              <p className="fs-3 fw-bold mb-0">{payments.length}건</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      <h3>인원 별 잔액</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>이름</th>
-            <th>결제 금액</th>
-            <th>부담액</th>
-            <th>잔액</th>
-          </tr>
-        </thead>
-        <tbody>{balanceList()}</tbody>
-      </table>
+      {/* 송금 목록 */}
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <h2 className="card-title fs-5 fw-bold">
+            송금 목록 {result.transfers.length}건
+          </h2>
+          {transfersList()}
+        </div>
+      </div>
 
-      <h3>송금 목록 (송금 {result.transfers.length}회)</h3>
-      {transfersList()}
-      <button onClick={handleCopy}>결과 복사</button>
-      {/* copyMessage가 있을 시 출력. */}
-      {copyMessage && <p>{copyMessage}</p>}
+      {/* 인원별 잔액 */}
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <h2 className="card-title fs-5 fw-bold">인원별 잔액</h2>
+          <div className="table-responsive">
+            <table className="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>이름</th>
+                  <th className="text-end">결제 금액</th>
+                  <th className="text-end">부담액</th>
+                  <th className="text-end">잔액</th>
+                </tr>
+              </thead>
+              <tbody>{balanceList()}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <button type="button" className="btn btn-green w-100" onClick={handleCopy}>
+          결과 복사
+        </button>
+        {/* copyMessage가 있을 시 출력. */}
+        {copyMessage && (
+          <p className="text-body-secondary small mt-2 mb-0">{copyMessage}</p>
+        )}
+      </div>
     </div>
   );
 };

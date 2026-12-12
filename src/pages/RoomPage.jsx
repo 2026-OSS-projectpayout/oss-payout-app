@@ -4,7 +4,7 @@ import EditPaymentForm from "../forms/EditPaymentForm";
 import PaymentTable from "../tables/PaymentTable";
 import { findRoom, getPayments, delPayment } from "../components/ApiActions";
 import { useParams, useNavigate } from "react-router-dom";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.ico";
 
 /*
   [방 페이지] (/rooms/:roomCode)
@@ -149,12 +149,22 @@ const RoomPage = () => {
     setCurrentPayment(payment);
   };
 
-  if (loading) return <p>불러오는 중...</p>;
+  if (loading) {
+    return (
+      <div className="container app-page py-4">
+        <p className="text-body-secondary">불러오는 중...</p>
+      </div>
+    );
+  }
   if (error) {
     return (
-      <div className="container">
-        <p>{error}</p>
-        <button type="button" onClick={() => navigate("/")}>
+      <div className="container app-page py-4">
+        <p className="text-danger">{error}</p>
+        <button
+          type="button"
+          className="btn btn-gray"
+          onClick={() => navigate("/")}
+        >
           처음으로
         </button>
       </div>
@@ -162,73 +172,87 @@ const RoomPage = () => {
   }
 
   return (
-    <div className="container">
-      <div>
-        <div>
-          <img src={logo} alt="Logo" className="app-logo"></img>
+    <div className="container app-page-wide py-4">
+      <div className="mb-4">
+        <div className="d-flex align-items-center gap-2 fw-bold mb-3">
+          <img src={logo} alt="Logo" className="app-logo-sm"></img>
           <strong>모임 정산 도우미</strong>
         </div>
 
-        <div>
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <h2>결제 내역 관리</h2>
+            <h2 className="fw-bold mb-0">결제 내역 관리</h2>
+            <p className="text-body-secondary mb-0">
+              방 코드: <strong>{roomCode}</strong> · 호스트: {host}
+            </p>
           </div>
-          <div>
-            <button type="button" onClick={handleCopyLink}>
+          <div className="d-flex gap-2">
+            <button
+              type="button"
+              className="btn btn-gray"
+              onClick={handleCopyLink}
+            >
               주소 복사
             </button>
-            {/* 복사됨 / 복사 실패로 변경할 것. */}
-            {copyMessage && <p>{copyMessage}</p>}
             {isHost && (
               <button
                 type="button"
+                className="btn btn-green"
                 onClick={() => navigate(`/rooms/${roomCode}/result`)}
               >
-                정산 결과 보기<p>(호스트)</p>
+                정산 결과 보기 <span className="small fw-normal">(호스트)</span>
               </button>
             )}
           </div>
         </div>
-
-        <div>
-          <p>
-            방 코드: <strong>{roomCode}</strong> · 호스트: {host}
-          </p>
-        </div>
+        {/* 복사됨 / 복사 실패로 변경할 것. */}
+        {copyMessage && (
+          <p className="text-body-secondary small mt-2 mb-0">{copyMessage}</p>
+        )}
       </div>
 
-      <div className="flex-row">
-        <div className="flex-large">
-          {editing ? (
-            <Fragment>
-              <h4>결제 수정</h4>
-              <EditPaymentForm
-                members={members}
-                roomId={roomId}
-                setEditing={setEditing}
-                currentPayment={currentPayment}
-                updatePayment={updatePayment}
-              />
-            </Fragment>
-          ) : (
-            <Fragment>
-              <h4>결제 추가</h4>
-              <AddPaymentForm
-                members={members}
-                roomId={roomId}
-                addPayment={addPayment}
-              />
-            </Fragment>
-          )}
+      <div className="row g-3">
+        <div className="col-lg-5">
+          <div className="card">
+            <div className="card-body p-4">
+              {editing ? (
+                <Fragment>
+                  <h4 className="card-title fs-5 fw-bold">결제 수정</h4>
+                  <EditPaymentForm
+                    members={members}
+                    roomId={roomId}
+                    setEditing={setEditing}
+                    currentPayment={currentPayment}
+                    updatePayment={updatePayment}
+                  />
+                </Fragment>
+              ) : (
+                <Fragment>
+                  <h4 className="card-title fs-5 fw-bold">결제 추가</h4>
+                  <AddPaymentForm
+                    members={members}
+                    roomId={roomId}
+                    addPayment={addPayment}
+                  />
+                </Fragment>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="flex-large">
-          <PaymentTable
-            payments={payments}
-            editRow={editRow}
-            deletePayment={deletePayment}
-          />
+        <div className="col-lg-7">
+          <div className="card">
+            <div className="card-body p-4">
+              <PaymentTable
+                payments={payments}
+                editRow={editRow}
+                deletePayment={deletePayment}
+              />
+              <p className="text-body-secondary small mt-3 mb-0">
+                결제 내역은 {ReloadingTime / 1000}초마다 자동으로 갱신됩니다.
+              </p>
+            </div>
+          </div>
         </div>
-        <p>결제 내역은 {ReloadingTime / 1000}초마다 자동으로 갱신됩니다.</p>
       </div>
     </div>
   );

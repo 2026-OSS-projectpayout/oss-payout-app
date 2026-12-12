@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { findRoom, getPayments } from "../components/ApiActions";
 import SettlementResult from "../components/SettlementResult";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.ico";
 
 /*
   [정산 결과 페이지] (/rooms/:roomCode/result)
@@ -59,24 +59,50 @@ const ResultPage = () => {
   }, [roomCode]);
 
   //로딩 / 에러 표시
-  if (loading) return <p>불러오는 중...</p>;
-  if (error) return <p>{error}</p>;
+  if (loading) {
+    return (
+      <div className="container app-page py-4">
+        <p className="text-body-secondary">불러오는 중...</p>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="container app-page py-4">
+        <p className="text-danger">{error}</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="container">
-      <div>
-        <img src={logo} alt="Logo" className="app-logo"></img>
-        <strong>모임 정산 도우미</strong>
+    <div className="container app-page py-4">
+      <div className="mb-4">
+        <div className="d-flex align-items-center gap-2 fw-bold mb-3">
+          <img src={logo} alt="Logo" className="app-logo-sm"></img>
+          <strong>모임 정산 도우미</strong>
+        </div>
+        <div>
+          <h3 className="fw-bold mb-0">정산 결과</h3>
+          <p className="text-body-secondary mb-0">방 코드: {roomCode}</p>
+        </div>
       </div>
-      <div>
-        <h3>정산 결과</h3>
-        <p>방 코드: {roomCode}</p>
-        {payments.length === 0 ? (
-          <p>결제 내역이 없습니다.</p>
-        ) : (
-          <SettlementResult members={members} payments={payments} />
-        )}
-        <button type="button" onClick={() => navigate(`/rooms/${roomCode}`)}>
+
+      {payments.length === 0 ? (
+        <div className="card mb-3">
+          <div className="card-body p-4">
+            <p className="text-body-secondary mb-0">결제 내역이 없습니다.</p>
+          </div>
+        </div>
+      ) : (
+        <SettlementResult members={members} payments={payments} />
+      )}
+
+      <div className="d-flex gap-2">
+        <button
+          type="button"
+          className="btn btn-gray"
+          onClick={() => navigate(`/rooms/${roomCode}`)}
+        >
           내역 수정으로 돌아가기
         </button>
       </div>

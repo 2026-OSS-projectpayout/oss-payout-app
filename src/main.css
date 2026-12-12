@@ -1,0 +1,70 @@
+/* =========================================================
+   main.css : Bootstrap 기본 기능으로 안 되는 최소한만 작성
+   - 페이지 배경색, 페이지 폭, 로고 크기, 버튼 색 3가지
+   (index.jsx에서 bootstrap.min.css 다음에 import)
+   ========================================================= */
+
+/* 페이지 배경 (파스텔 그린) */
+body {
+  background-color: #f3faee;
+}
+
+/* 페이지 폭: Bootstrap .container보다 좁게 */
+.app-page {
+  max-width: 560px;
+}
+
+.app-page-narrow {
+  max-width: 480px;
+}
+
+.app-page-wide {
+  max-width: 960px;
+}
+
+/* 로고 크기 */
+.app-logo {
+  width: 96px;
+}
+
+.app-logo-sm {
+  width: 40px;
+}
+
+/* 
+  className="btn btn-green" 처럼 btn과 같이 사용
+  (Bootstrap .btn이 hover·클릭 때 배경을 바꾸므로 그때도 같은 색 유지) 
+*/
+
+/*
+  btn green action
+*/
+.btn.btn-green,
+.btn.btn-green:hover,
+.btn.btn-green:active,
+.btn.btn-green:disabled {
+  background-color: #b9e29f;
+  color: #1f3d1a;
+}
+
+/*
+  btn red action
+*/
+.btn.btn-red,
+.btn.btn-red:hover,
+.btn.btn-red:active,
+.btn.btn-red:disabled {
+  background-color: #f6b3ad;
+  color: #5c1a14;
+}
+
+/*
+  btn gray action
+*/
+.btn.btn-gray,
+.btn.btn-gray:hover,
+.btn.btn-gray:active,
+.btn.btn-gray:disabled {
+  background-color: #e6e9e4;
+  color: #1e2a1c;
+}

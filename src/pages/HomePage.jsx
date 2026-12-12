@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { findRoom } from "../components/ApiActions";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.ico";
 
 /*
   [첫 화면]
@@ -64,26 +64,41 @@ const HomePage = () => {
   };
 
   return (
-    <div className="container">
-      <div>
-        <img src={logo} alt="Logo" className="app-logo"></img>
-        <h1>모임 정산 도우미</h1>
-        <p>결제 내역을 입력하면 누가 누구에게 얼마 보낼지 알려드려요!</p>
+    <div className="container app-page-narrow py-4">
+      <div className="text-center mb-4">
+        <img src={logo} alt="Logo" className="app-logo mb-3"></img>
+        <h1 className="fw-bold mb-0">모임 정산 도우미</h1>
+        <p className="text-body-secondary mb-0">
+          결제 내역을 입력하면 누가 누구에게 얼마 보낼지 알려드려요!
+        </p>
       </div>
 
-      <div>
-        <h5>새로운 정산 시작</h5>
-        <p>구성원을 입력하면 4자리 방 코드를 드려요</p>
-        <button type="button" onClick={() => navigate("/create")}>
-          방 만들기
-        </button>
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <h5 className="card-title fw-bold">새로운 정산 시작</h5>
+          <p className="text-body-secondary small">
+            구성원을 입력하면 4자리 방 코드를 드려요
+          </p>
+          <button
+            type="button"
+            className="btn btn-green btn-lg w-100"
+            onClick={() => navigate("/create")}
+          >
+            방 만들기
+          </button>
+        </div>
       </div>
 
-      <div>
-        <h5>방 코드로 들어가기</h5>
-        <form onSubmit={handleSubmit}>
-            <label>방 코드</label>
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <h5 className="card-title fw-bold">방 코드로 들어가기</h5>
+          <form className="d-flex gap-2" onSubmit={handleSubmit}>
+            <label htmlFor="room-code" className="visually-hidden">
+              방 코드
+            </label>
             <input
+              id="room-code"
+              className="form-control form-control-lg text-center"
               type="text"
               name="code"
               inputMode="numeric"
@@ -92,11 +107,16 @@ const HomePage = () => {
               value={form.code}
               onChange={handleChange}
             />
-            <button type="submit" disabled={saving}>
+            <button
+              type="submit"
+              className="btn btn-gray btn-lg text-nowrap"
+              disabled={saving}
+            >
               {saving ? "확인 중..." : "입장하기"}
             </button>
           </form>
-          {error && <p style={{ color: "red" }}>{error}</p>}
+          {error && <p className="text-danger small mt-2 mb-0">{error}</p>}
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { findRoom, createRoom } from "../components/ApiActions";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.ico";
 
 /*
   [구성원 입력 , 방 생성 페이지] (/create)
@@ -117,52 +117,66 @@ const CreateRoomPage = () => {
   };
 
   return (
-    <div className="container">
-      <div>
-        <div>
-          <img src={logo} alt="Logo" className="app-logo"></img>
+    <div className="container app-page py-4">
+      <div className="mb-4">
+        <div className="d-flex align-items-center gap-2 fw-bold mb-3">
+          <img src={logo} alt="Logo" className="app-logo-sm"></img>
           <strong>모임 정산 도우미</strong>
         </div>
         <div>
-          <h2>구성원 입력</h2>
-          <p>첫 번째로 입력한 사람이 호스트가 돼요</p>
+          <h2 className="fw-bold mb-0">구성원 입력</h2>
+          <p className="text-body-secondary mb-0">첫 번째로 입력한 사람이 호스트가 돼요</p>
         </div>
       </div>
 
-      <div>
-        <div>
-          <form onSubmit={handleAdd}>
-            <label></label>
+      <div className="card mb-3">
+        <div className="card-body p-4">
+          <form className="d-flex gap-2" onSubmit={handleAdd}>
+            <label htmlFor="member-name" className="visually-hidden">
+              이름
+            </label>
             <input
+              id="member-name"
+              className="form-control"
               type="text"
               name="name"
               placeholder="이름 입력"
               value={form.name}
               onChange={handleChange}
             />
-            <button type="submit">입력하기</button>
+            <button type="submit" className="btn btn-green text-nowrap">
+              입력하기
+            </button>
           </form>
         </div>
       </div>
 
-      <div>
-        <div>
-          <h2>구성원 ({members.length}명)</h2>
-        </div>
-        <div>
+      <div className="card mb-4">
+        <div className="card-body p-4">
+          <h2 className="card-title fs-5 fw-bold">구성원 ({members.length}명)</h2>
           {members.length === 0 ? (
-            <p>
+            <p className="text-body-secondary small mb-0">
               아직 입력한 구성원이 없습니다. 첫 번째로 입력한 사람이 호스트가
               됩니다.
             </p>
           ) : (
-            <ul>
+            <ul className="list-group list-group-flush">
               {members.map((member, index) => (
-                <li key={member}>
-                  {member} {index === 0 && "(호스트)"}
+                <li
+                  key={member}
+                  className="list-group-item d-flex align-items-center justify-content-between px-0"
+                >
+                  <span>
+                    {member}{" "}
+                    {index === 0 && (
+                      <span className="badge rounded-pill bg-success-subtle text-success-emphasis">
+                        호스트
+                      </span>
+                    )}
+                  </span>
                   <button
                     type="button"
-                    className="button muted-button"
+                    className="btn btn-red btn-sm"
                     onClick={() => handleRemove(member)}
                   >
                     삭제
@@ -171,20 +185,25 @@ const CreateRoomPage = () => {
               ))}
             </ul>
           )}
+          {error && <p className="text-danger small mt-2 mb-0">{error}</p>}
         </div>
-        <div>{error && <p style={{ color: "red" }}>{error}</p>}</div>
       </div>
 
-      <div>
+      <div className="d-flex gap-2">
         <button
           type="button"
-          className="button muted-button"
+          className="btn btn-gray"
           onClick={() => navigate("/")}
         >
           취소
         </button>
 
-        <button type="button" onClick={handleCreate} disabled={saving}>
+        <button
+          type="button"
+          className="btn btn-green flex-grow-1"
+          onClick={handleCreate}
+          disabled={saving}
+        >
           {saving ? "방 만드는 중..." : "방 생성하기"}
         </button>
       </div>
