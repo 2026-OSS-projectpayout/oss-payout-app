@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { findRoom } from "../components/ApiActions";
+import logo from "../assets/logo.png";
 
 /*
   [첫 화면]
@@ -20,18 +21,18 @@ const HomePage = () => {
 
   // 입장 코드 검사: 오류 문자열을 돌려주고, 문제가 없으면 ""
   const validate = () => {
-  const code = Number(form.code.trim());
-  //isNaN = 숫자인지 아닌지
-  if (form.code.trim() === "" || isNaN(code)) {
-    return "방 코드는 숫자로 입력해 주세요.";
-  }
-  //소수, 4자리 수 판단
-  if (code < 1000 || code > 9999 || code % 1 !== 0) {
-    return "방 코드는 1000~9999 사이 4자리 숫자입니다.";
-  }
-  return "";
-};
-// handleSubmit에서는 const roomCode = Number(form.code.trim());
+    const code = Number(form.code.trim());
+    //isNaN = 숫자인지 아닌지
+    if (form.code.trim() === "" || isNaN(code)) {
+      return "방 코드는 숫자로 입력해 주세요.";
+    }
+    //소수, 4자리 수 판단
+    if (code < 1000 || code > 9999 || code % 1 !== 0) {
+      return "방 코드는 1000~9999 사이 4자리 숫자입니다.";
+    }
+    return "";
+  };
+  // handleSubmit에서는 const roomCode = Number(form.code.trim());
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -64,20 +65,23 @@ const HomePage = () => {
 
   return (
     <div className="container">
-      <h1>단체 정산 도우미</h1>
+      <div>
+        <img src={logo} alt="Logo" className="app-logo"></img>
+        <h1>모임 정산 도우미</h1>
+        <p>결제 내역을 입력하면 누가 누구에게 얼마 보낼지 알려드려요!</p>
+      </div>
 
-      <div className="flex-row">
-        <div className="flex-large">
-          <h2>방 만들기</h2>
-          <p>구성원을 입력하고 방을 만듭니다.</p>
-          <button type="button" onClick={() => navigate("/create")}>
-            방 만들기
-          </button>
-        </div>
+      <div>
+        <h5>새로운 정산 시작</h5>
+        <p>구성원을 입력하면 4자리 방 코드를 드려요</p>
+        <button type="button" onClick={() => navigate("/create")}>
+          방 만들기
+        </button>
+      </div>
 
-        <div className="flex-large">
-          <h2>코드로 입장하기</h2>
-          <form onSubmit={handleSubmit}>
+      <div>
+        <h5>방 코드로 들어가기</h5>
+        <form onSubmit={handleSubmit}>
             <label>방 코드</label>
             <input
               type="text"
@@ -92,10 +96,8 @@ const HomePage = () => {
               {saving ? "확인 중..." : "입장하기"}
             </button>
           </form>
-        </div>
+          {error && <p style={{ color: "red" }}>{error}</p>}
       </div>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
     </div>
   );
 };
