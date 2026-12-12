@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { findRoom, getPayments } from "../components/ApiActions";
 import SettlementResult from "../components/SettlementResult";
+import logo from "../assets/logo.png";
 
 /*
   [정산 결과 페이지] (/rooms/:roomCode/result)
@@ -63,16 +64,22 @@ const ResultPage = () => {
 
   return (
     <div className="container">
-      <h1>정산 결과</h1>
-      <p>방 코드: {roomCode}</p>
-      {payments.length === 0 ? (
-        <p>결제 내역이 없습니다.</p>
-      ) : (
-        <SettlementResult members={members} payments={payments} />
-      )}
-      <button type="button" onClick={() => navigate(`/rooms/${roomCode}`)}>
-        내역 수정으로 돌아가기
-      </button>
+      <div>
+        <img src={logo} alt="Logo" className="app-logo"></img>
+        <strong>모임 정산 도우미</strong>
+      </div>
+      <div>
+        <h3>정산 결과</h3>
+        <p>방 코드: {roomCode}</p>
+        {payments.length === 0 ? (
+          <p>결제 내역이 없습니다.</p>
+        ) : (
+          <SettlementResult members={members} payments={payments} />
+        )}
+        <button type="button" onClick={() => navigate(`/rooms/${roomCode}`)}>
+          내역 수정으로 돌아가기
+        </button>
+      </div>
     </div>
   );
 };

@@ -4,6 +4,7 @@ import EditPaymentForm from "../forms/EditPaymentForm";
 import PaymentTable from "../tables/PaymentTable";
 import { findRoom, getPayments, delPayment } from "../components/ApiActions";
 import { useParams, useNavigate } from "react-router-dom";
+import logo from "../assets/logo.png";
 
 /*
   [방 페이지] (/rooms/:roomCode)
@@ -39,7 +40,9 @@ const RoomPage = () => {
       await navigator.clipboard.writeText(roomLink);
       setCopyMessage("방 주소를 복사했습니다. 팀원에게 붙여넣어 보내세요.");
     } catch (err) {
-      setCopyMessage("복사하지 못했습니다. 위 주소를 직접 선택해 복사해 주세요.");
+      setCopyMessage(
+        "복사하지 못했습니다. 위 주소를 직접 선택해 복사해 주세요.",
+      );
     }
   };
 
@@ -160,25 +163,45 @@ const RoomPage = () => {
 
   return (
     <div className="container">
-      <h1>단체 정산 도우미</h1>
-      <p>
-        방 코드: <strong>{roomCode}</strong> · 호스트: {host} · 구성원: {members.join(", ")}
-      </p>
       <div>
-        <label>방 주소</label>
-        <input type="text" value={roomLink} readOnly />
-        <button type="button" onClick={handleCopyLink}>
-          주소 복사
-        </button>
-        {copyMessage && <p>{copyMessage}</p>}
+        <div>
+          <img src={logo} alt="Logo" className="app-logo"></img>
+          <strong>모임 정산 도우미</strong>
+        </div>
+
+        <div>
+          <div>
+            <h2>결제 내역 관리</h2>
+          </div>
+          <div>
+            <button type="button" onClick={handleCopyLink}>
+              주소 복사
+            </button>
+            {/* 복사됨 / 복사 실패로 변경할 것. */}
+            {copyMessage && <p>{copyMessage}</p>}
+            {isHost && (
+              <button
+                type="button"
+                onClick={() => navigate(`/rooms/${roomCode}/result`)}
+              >
+                정산 결과 보기<p>(호스트)</p>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <p>
+            방 코드: <strong>{roomCode}</strong> · 호스트: {host}
+          </p>
+        </div>
       </div>
-      <p>결제 내역은 {ReloadingTime / 1000}초마다 자동으로 갱신됩니다.</p>
 
       <div className="flex-row">
         <div className="flex-large">
           {editing ? (
             <Fragment>
-              <h2>결제 수정</h2>
+              <h4>결제 수정</h4>
               <EditPaymentForm
                 members={members}
                 roomId={roomId}
@@ -189,7 +212,7 @@ const RoomPage = () => {
             </Fragment>
           ) : (
             <Fragment>
-              <h2>결제 내역 추가</h2>
+              <h4>결제 추가</h4>
               <AddPaymentForm
                 members={members}
                 roomId={roomId}
@@ -199,20 +222,14 @@ const RoomPage = () => {
           )}
         </div>
         <div className="flex-large">
-          <h2>결제 내역</h2>
           <PaymentTable
             payments={payments}
             editRow={editRow}
             deletePayment={deletePayment}
           />
         </div>
+        <p>결제 내역은 {ReloadingTime / 1000}초마다 자동으로 갱신됩니다.</p>
       </div>
-
-      {isHost && (
-        <button type="button" onClick={() => navigate(`/rooms/${roomCode}/result`)}>
-          정산 결과
-        </button>
-      )}
     </div>
   );
 };
