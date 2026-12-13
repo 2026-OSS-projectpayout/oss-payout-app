@@ -36,7 +36,7 @@ const EditPaymentForm = props => {
 			return '결제자를 선택해 주세요.'
 		}
 		//금액 
-		if (amount <= 1000 || amount % 1 !== 0) {
+		if (amount < 1000 || amount % 1 !== 0) {
 			return '금액은 1000원 이상의 정수로 입력해 주세요.'
 		}
 		//전체 제외 시
@@ -68,44 +68,59 @@ const EditPaymentForm = props => {
 	} 
 
 	return (
-		<form onSubmit={handleSubmit}>
-			<label>항목명</label>
-			<input type="text" name="title" value={form.title} placeholder="비우면 '결제 N'" onChange={handleChange} />
+		<div>
+			<form onSubmit={handleSubmit}>
+				<div className="mb-3">
+					<label htmlFor="edit-title" className="form-label">항목명</label>
+					<input id="edit-title" className="form-control" type="text" name="title" value={form.title} placeholder="예: 장보기 (비우면 '결제 N')" onChange={handleChange} />
+				</div>
 
-			<label>결제자</label>
-			<select name="payer" value={form.payer} onChange={handleChange}>
-				<option value="">선택</option>
-				{props.members.map(member => (
-					<option key={member} value={member}>
-						{member}
-					</option>
-				))}
-			</select>
+				<div className="row g-2 mb-3">
+					<div className="col-6">
+						<label htmlFor="edit-payer" className="form-label">결제자</label>
+						<select id="edit-payer" className="form-select" name="payer" value={form.payer} onChange={handleChange}>
+							<option value="">선택</option>
+							{props.members.map(member => (
+								<option key={member} value={member}>
+									{member}
+								</option>
+							))}
+						</select>
+					</div>
+					<div className="col-6">
+						<label htmlFor="edit-amount" className="form-label">금액 (원)</label>
+						<input id="edit-amount" className="form-control" type="number" name="amount" value={form.amount} onChange={handleChange} />
+					</div>
+				</div>
 
-			<label>금액</label>
-			<input type="number" name="amount" value={form.amount} onChange={handleChange} />
+				<fieldset className="mb-3">
+					<legend className="form-label fs-6">제외 인원</legend>
+					<div className="d-flex flex-wrap gap-3">
+						{props.members.map(member => (
+							<div key={member} className="form-check">
+								<input
+									id={'edit-exclude-' + member}
+									className="form-check-input"
+									type="checkbox"
+									value={member}
+									checked={form.excluded.includes(member)}
+									onChange={handleExcludedChange}
+								/>
+								<label htmlFor={'edit-exclude-' + member} className="form-check-label">{member}</label>
+							</div>
+						))}
+					</div>
+				</fieldset>
 
-			<label>제외 인원</label>
-			<div>
-				{props.members.map(member => (
-					<label key={member}>
-						<input
-							type="checkbox"
-							value={member}
-							checked={form.excluded.includes(member)}
-							onChange={handleExcludedChange}
-						/>
-						{member}
-					</label>
-				))}
-			</div>
-
-			{error && <p style={{ color: 'red' }}>{error}</p>}
-			<button type="submit">내역 수정</button>
-			<button type="button" onClick={() => props.setEditing(false)} className="button muted-button">
-				취소
-			</button>
-		</form>
+				{error && <p className="text-danger small">{error}</p>}
+				<div className="d-flex gap-2">
+					<button type="button" onClick={() => props.setEditing(false)} className="btn btn-gray">
+						취소
+					</button>
+					<button type="submit" className="btn btn-green flex-grow-1">수정하기</button>
+				</div>
+			</form>
+		</div>
 	)
 }
 
