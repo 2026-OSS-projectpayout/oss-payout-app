@@ -201,9 +201,7 @@ export function makeTransfers(balances, members) {
 /*
   [결과 검증 로직]
     - 부담액 합계가 총액과 같은지
-    - 모든 송금 금액이 10원 단위인지
     - 송금을 모두 하면 모든 구성원의 잔액이 0원이 되는지
-
     - balances = {이름: 잔액}
     - transfers = [{from: ~ , to: ~ , amount: ~}]
     - owed = {이름: 부담액}
@@ -219,11 +217,11 @@ export function verifyTransfers(balances, transfers, owed, total) {
   if (owedSum !== total) {
     return {
       ok: false,
-      messege: "검증 오류: 부담액 합계가 총액과 다릅니다",
+      message: "검증 오류: 부담액 합계가 총액과 다릅니다",
     };
   }
 
-  // 3. 송금을 반영한 뒤, 잔액이 모두 0인지
+  // 2. 송금을 반영한 뒤, 잔액이 모두 0인지
   const left = { ...balances };
   for (let i = 0; i < transfers.length; i++) {
     const t = transfers[i];
@@ -234,7 +232,7 @@ export function verifyTransfers(balances, transfers, owed, total) {
     if (left[name] !== 0) {
       return {
         ok: false,
-        messege:
+        message:
           "검증 오류: " +
           name +
           "의 잔액이 " +
